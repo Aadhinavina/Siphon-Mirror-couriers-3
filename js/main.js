@@ -102,7 +102,12 @@
     ctx.font = "12px monospace";
     const active = SiphonSystem.getActiveLinkCount();
     const delivered = DeliverySystem.getDeliveredCount();
-    ctx.fillText(`DELIVERED: ${delivered} | SIPHONS: ${active} | FPS: ${state.fps}`, width - 34, 22);
+    const rejected = DeliverySystem.getRejectedCount();
+    ctx.fillText(
+      `OK: ${delivered} | MISS: ${rejected} | SIPHONS: ${active} | FPS: ${state.fps}`,
+      width - 34,
+      22
+    );
 
     // Bottom interaction hint
     ctx.textAlign = "center";

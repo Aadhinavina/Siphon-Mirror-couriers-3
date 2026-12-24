@@ -3,7 +3,7 @@
  */
 const GAME_CONFIG = {
   title: "SIPHON MIRROR COURIERS 3",
-  subtitle: "Phase 6 — Symbol Delivery System",
+  subtitle: "Phase 7 — Receiver Orientation",
   width: 960,
   height: 540,
   maxDelta: 0.05,

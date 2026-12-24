@@ -9,11 +9,13 @@ const DeliverySystem = (() => {
   const COOLDOWN_SEC = 0.85;
 
   let deliveredCount = 0;
+  let rejectedCount = 0;
   let lastTriggerByReceiver = {};
   let bursts = []; // { x, y, radius, alpha, color }
 
   function init() {
     deliveredCount = 0;
+    rejectedCount = 0;
     lastTriggerByReceiver = {};
     bursts = [];
   }
@@ -22,11 +24,23 @@ const DeliverySystem = (() => {
     bursts.push({ x, y, radius: 14, alpha: 0.95, color });
   }
 
-  function deliverToReceiver(rx, elapsed) {
+  function isOrientationAccepted(rx, dx, dy) {
+    if (!rx.acceptDir) return true;
+    return Math.round(dx) === rx.acceptDir.dx && Math.round(dy) === rx.acceptDir.dy;
+  }
+
+  function deliverToReceiver(rx, pos, elapsed) {
     const last = lastTriggerByReceiver[rx.id] ?? -Infinity;
     if (elapsed - last < COOLDOWN_SEC) return;
 
     lastTriggerByReceiver[rx.id] = elapsed;
+
+    if (!isOrientationAccepted(rx, pos.dx, pos.dy)) {
+      rejectedCount += 1;
+      spawnBurst(rx.x, rx.y, "#f87171");
+      return;
+    }
+
     deliveredCount += 1;
 
     const color = rx.plane === "real" ? "#38bdf8" : "#a78bfa";
@@ -60,7 +74,7 @@ const DeliverySystem = (() => {
           const dx = pos.x - rx.x;
           const dy = pos.y - rx.y;
           if (dx * dx + dy * dy <= DELIVERY_RADIUS * DELIVERY_RADIUS) {
-            deliverToReceiver(rx, elapsed);
+            deliverToReceiver(rx, pos, elapsed);
           }
         }
       }
@@ -128,5 +142,6 @@ const DeliverySystem = (() => {
     update,
     render,
     getDeliveredCount: () => deliveredCount,
+    getRejectedCount: () => rejectedCount,
   };
 })();

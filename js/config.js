@@ -3,7 +3,7 @@
  */
 const GAME_CONFIG = {
   title: "SIPHON MIRROR COURIERS 3",
-  subtitle: "Phase 1 — 2D Environment Initialized",
+  subtitle: "Phase 2 — Single-Screen Game Environment",
   width: 960,
   height: 540,
   maxDelta: 0.05,

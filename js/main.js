@@ -1,5 +1,5 @@
 /**
- * Entry point: Canvas setup, DPR scaling, game loop, and room rendering.
+ * Entry point: Canvas setup, DPR scaling, game loop, input, and rendering.
  */
 (() => {
   const canvas = document.getElementById("gameCanvas");
@@ -26,15 +26,38 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  function getCanvasPoint(event) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = GAME_CONFIG.width / rect.width;
+    const scaleY = GAME_CONFIG.height / rect.height;
+    return {
+      x: (event.clientX - rect.left) * scaleX,
+      y: (event.clientY - rect.top) * scaleY,
+    };
+  }
+
   function bindEvents() {
     window.addEventListener("resize", setupCanvas);
 
     window.addEventListener("keydown", (event) => {
       state.keys.add(event.code);
+      if (event.code === "KeyR") {
+        SiphonSystem.init();
+      }
     });
 
     window.addEventListener("keyup", (event) => {
       state.keys.delete(event.code);
+    });
+
+    canvas.addEventListener("mousemove", (event) => {
+      const pt = getCanvasPoint(event);
+      SiphonSystem.handlePointerMove(pt.x, pt.y);
+    });
+
+    canvas.addEventListener("click", (event) => {
+      const pt = getCanvasPoint(event);
+      SiphonSystem.handleClick(pt.x, pt.y);
     });
   }
 
@@ -48,10 +71,12 @@
       state.frameCount = 0;
       state.fpsTimer = 0;
     }
+
+    SiphonSystem.update(dt);
   }
 
   function renderHud() {
-    const { width, colors, title, subtitle } = GAME_CONFIG;
+    const { width, height, colors, title, subtitle } = GAME_CONFIG;
 
     // Top bar title
     ctx.textAlign = "left";
@@ -66,11 +91,22 @@
     ctx.font = "500 12px 'Segoe UI', system-ui, sans-serif";
     ctx.fillText(subtitle, width / 2, 22);
 
-    // FPS counter on the right
+    // Active siphons + FPS on the right
     ctx.textAlign = "right";
     ctx.fillStyle = colors.textSecondary;
     ctx.font = "12px monospace";
-    ctx.fillText(`FPS: ${state.fps}`, width - 34, 22);
+    const active = SiphonSystem.getActiveLinkCount();
+    ctx.fillText(`SIPHONS: ${active} | FPS: ${state.fps}`, width - 34, 22);
+
+    // Bottom interaction hint
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(148, 163, 184, 0.78)";
+    ctx.font = "12px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText(
+      "Click a source container/receiver, then a target node to siphon flow  •  [R] Reset",
+      width / 2,
+      height - 16
+    );
   }
 
   function render() {
@@ -78,6 +114,7 @@
 
     GameEnvironment.render(ctx, width, height, state.elapsed);
     GameEntities.render(ctx, state.elapsed);
+    SiphonSystem.render(ctx, state.elapsed);
     renderHud();
   }
 
@@ -97,6 +134,7 @@
 
   function init() {
     setupCanvas();
+    SiphonSystem.init();
     bindEvents();
     requestAnimationFrame(loop);
   }

@@ -1,0 +1,245 @@
+/**
+ * Phase 4: Interactive Siphon Flow System.
+ * Allows transferring flow (0..100) between containers and receivers
+ * by clicking a source node and then a target node.
+ */
+const SiphonSystem = (() => {
+  const FLOW_RATE = 24; // units per second per active siphon link
+  const CAPACITY = 100;
+
+  let nodes = [];
+  let links = []; // { fromId, toId }
+  let selectedId = null;
+  let hoveredId = null;
+
+  function init() {
+    nodes = [];
+    links = [];
+    selectedId = null;
+    hoveredId = null;
+
+    // Register containers from GameEnvironment as flow nodes
+    GameEnvironment.CONTAINERS.forEach((box, idx) => {
+      const cx = box.x + box.w / 2;
+      const cy = box.y + box.h / 2;
+      // Seed intake / tank nodes with starting energy
+      const initialLevel =
+        box.plane === "real"
+          ? (box.type === "tank" ? 85 : 65)
+          : (box.type === "tank" ? 50 : 30);
+
+      nodes.push({
+        id: `c-${idx}`,
+        kind: "container",
+        plane: box.plane,
+        x: cx,
+        y: cy,
+        radius: 26,
+        barX: box.x + 4,
+        barY: box.y + box.h + 4,
+        barW: box.w - 8,
+        capacity: CAPACITY,
+        level: initialLevel,
+      });
+    });
+
+    // Register receivers from GameEntities as flow nodes (start low so you can fill them)
+    GameEntities.RECEIVERS.forEach((rx) => {
+      nodes.push({
+        id: rx.id,
+        kind: "receiver",
+        plane: rx.plane,
+        x: rx.x,
+        y: rx.y,
+        radius: 28,
+        barX: rx.x - 20,
+        barY: rx.y + 28,
+        barW: 40,
+        capacity: CAPACITY,
+        level: 10,
+      });
+    });
+  }
+
+  function getNodeById(id) {
+    return nodes.find((n) => n.id === id) || null;
+  }
+
+  function findNodeAt(x, y) {
+    for (const node of nodes) {
+      const dx = x - node.x;
+      const dy = y - node.y;
+      if (dx * dx + dy * dy <= node.radius * node.radius) {
+        return node;
+      }
+    }
+    return null;
+  }
+
+  function handlePointerMove(x, y) {
+    const hit = findNodeAt(x, y);
+    hoveredId = hit ? hit.id : null;
+  }
+
+  function handleClick(x, y) {
+    const hit = findNodeAt(x, y);
+    if (!hit) {
+      selectedId = null;
+      return;
+    }
+
+    if (!selectedId) {
+      if (hit.level > 0) {
+        selectedId = hit.id;
+      }
+      return;
+    }
+
+    if (selectedId === hit.id) {
+      selectedId = null;
+      return;
+    }
+
+    // Avoid duplicate link; if same link exists, toggle it off
+    const existingIdx = links.findIndex(
+      (l) => l.fromId === selectedId && l.toId === hit.id
+    );
+    if (existingIdx >= 0) {
+      links.splice(existingIdx, 1);
+    } else {
+      // Remove any reverse link between the same pair
+      const revIdx = links.findIndex(
+        (l) => l.fromId === hit.id && l.toId === selectedId
+      );
+      if (revIdx >= 0) links.splice(revIdx, 1);
+
+      links.push({ fromId: selectedId, toId: hit.id });
+    }
+
+    selectedId = null;
+  }
+
+  function update(dt) {
+    for (let i = links.length - 1; i >= 0; i--) {
+      const link = links[i];
+      const from = getNodeById(link.fromId);
+      const to = getNodeById(link.toId);
+      if (!from || !to) {
+        links.splice(i, 1);
+        continue;
+      }
+
+      const available = from.level;
+      const space = to.capacity - to.level;
+      if (available <= 0.01 || space <= 0.01) {
+        links.splice(i, 1);
+        continue;
+      }
+
+      const amount = Math.min(FLOW_RATE * dt, available, space);
+      from.level -= amount;
+      to.level += amount;
+    }
+  }
+
+  function renderLinks(ctx, elapsed) {
+    for (const link of links) {
+      const from = getNodeById(link.fromId);
+      const to = getNodeById(link.toId);
+      if (!from || !to) continue;
+
+      const midX = (from.x + to.x) / 2;
+      const midY = (from.y + to.y) / 2 - 24;
+
+      const colorA = from.plane === "real" ? "#38bdf8" : "#a78bfa";
+      const colorB = to.plane === "real" ? "#38bdf8" : "#a78bfa";
+
+      const grad = ctx.createLinearGradient(from.x, from.y, to.x, to.y);
+      grad.addColorStop(0, colorA);
+      grad.addColorStop(1, colorB);
+
+      // Soft outer glow beam
+      ctx.save();
+      ctx.strokeStyle = grad;
+      ctx.globalAlpha = 0.28;
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.quadraticCurveTo(midX, midY, to.x, to.y);
+      ctx.stroke();
+
+      // Animated dashed core
+      ctx.globalAlpha = 0.92;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 8]);
+      ctx.lineDashOffset = -elapsed * 48;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Traveling flow particle along quadratic curve
+      const t = (elapsed * 0.9) % 1;
+      const inv = 1 - t;
+      const px = inv * inv * from.x + 2 * inv * t * midX + t * t * to.x;
+      const py = inv * inv * from.y + 2 * inv * t * midY + t * t * to.y;
+
+      ctx.beginPath();
+      ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#f0f9ff";
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function renderNodeIndicators(ctx, elapsed) {
+    const pulse = 0.5 + 0.5 * Math.sin(elapsed * 5);
+
+    for (const node of nodes) {
+      const ratio = Math.max(0, Math.min(1, node.level / node.capacity));
+      const color = node.plane === "real" ? "#38bdf8" : "#a78bfa";
+
+      // Highlight ring for selected / hovered nodes
+      if (node.id === selectedId || node.id === hoveredId) {
+        ctx.beginPath();
+        ctx.arc(
+          node.x,
+          node.y,
+          node.radius + (node.id === selectedId ? 4 + pulse * 3 : 2),
+          0,
+          Math.PI * 2
+        );
+        ctx.strokeStyle = node.id === selectedId ? "#f8fafc" : color;
+        ctx.lineWidth = node.id === selectedId ? 2.5 : 1.8;
+        ctx.globalAlpha = node.id === selectedId ? 0.9 : 0.65;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // Compact fill level bar beneath node
+      ctx.fillStyle = "rgba(9, 14, 26, 0.85)";
+      ctx.fillRect(node.barX, node.barY, node.barW, 5);
+
+      ctx.fillStyle = color;
+      ctx.fillRect(node.barX + 1, node.barY + 1, (node.barW - 2) * ratio, 3);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(node.barX, node.barY, node.barW, 5);
+    }
+  }
+
+  function render(ctx, elapsed) {
+    renderLinks(ctx, elapsed);
+    renderNodeIndicators(ctx, elapsed);
+  }
+
+  return {
+    init,
+    handlePointerMove,
+    handleClick,
+    update,
+    render,
+    getActiveLinkCount: () => links.length,
+    getSelectedId: () => selectedId,
+  };
+})();

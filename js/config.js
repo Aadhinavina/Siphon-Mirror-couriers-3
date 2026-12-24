@@ -3,7 +3,7 @@
  */
 const GAME_CONFIG = {
   title: "SIPHON MIRROR COURIERS 3",
-  subtitle: "Phase 3 — Mirror Couriers & 2D Sprites",
+  subtitle: "Phase 4 — Siphon Flow System",
   width: 960,
   height: 540,
   maxDelta: 0.05,

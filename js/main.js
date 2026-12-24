@@ -171,6 +171,10 @@
     renderHud();
   }
 
+  function renderHud() {
+    GameHUD.render(ctx, GAME_CONFIG.width, GAME_CONFIG.height, currentLevel, state.fps);
+  }
+
   function loop(timestamp) {
     if (!state.lastTime) {
       state.lastTime = timestamp;

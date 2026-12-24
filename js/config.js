@@ -3,7 +3,7 @@
  */
 const GAME_CONFIG = {
   title: "SIPHON MIRROR COURIERS 3",
-  subtitle: "Phase 15 — Advanced Puzzle Challenges ([L] Switch Level)",
+  subtitle: "Phase 16 — HUD Development",
   width: 960,
   height: 540,
   maxDelta: 0.05,

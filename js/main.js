@@ -43,6 +43,7 @@
     ReflectionSystem.init();
     DeliverySystem.init();
     EffectsSystem.init();
+    MovingBlockers.init();
     if (currentLevel === 2) {
       Level2.apply();
     } else {
@@ -88,6 +89,7 @@
     PlayerControls.update(dt, state.keys);
     SiphonSystem.update(dt);
     ReflectionSystem.update(dt);
+    MovingBlockers.update(dt);
     DeliverySystem.update(dt, state.elapsed);
     EffectsSystem.update(dt);
     if (currentLevel === 2) {
@@ -147,6 +149,7 @@
     EffectsSystem.render(ctx);
     GameEntities.render(ctx, state.elapsed);
     ReflectionSystem.render(ctx, state.elapsed);
+    MovingBlockers.render(ctx, state.elapsed);
     PlayerControls.render(ctx);
     SiphonSystem.render(ctx, state.elapsed);
     DeliverySystem.render(ctx);
@@ -179,6 +182,7 @@
     ReflectionSystem.init();
     DeliverySystem.init();
     EffectsSystem.init();
+    MovingBlockers.init();
     Level1.apply();
     TutorialSystem.init();
     bindEvents();

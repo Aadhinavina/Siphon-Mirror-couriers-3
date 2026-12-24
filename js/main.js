@@ -44,10 +44,15 @@
     DeliverySystem.init();
     EffectsSystem.init();
     MovingBlockers.init();
-    if (currentLevel === 2) {
+    if (currentLevel === 3) {
+      Level2.deactivate();
+      Level3.apply();
+    } else if (currentLevel === 2) {
+      Level3.deactivate();
       Level2.apply();
     } else {
       Level2.deactivate();
+      Level3.deactivate();
       Level1.apply();
       TutorialSystem.init();
     }
@@ -57,7 +62,7 @@
     window.addEventListener("resize", setupCanvas);
     window.addEventListener("keydown", (event) => {
       if (event.code === "KeyL") {
-        currentLevel = currentLevel === 1 ? 2 : 1;
+        currentLevel = (currentLevel % 3) + 1;
         resetAll();
       }
     });
@@ -92,7 +97,9 @@
     MovingBlockers.update(dt);
     DeliverySystem.update(dt, state.elapsed);
     EffectsSystem.update(dt);
-    if (currentLevel === 2) {
+    if (currentLevel === 3) {
+      Level3.update();
+    } else if (currentLevel === 2) {
       Level2.update();
     } else {
       Level1.update();
@@ -153,7 +160,9 @@
     PlayerControls.render(ctx);
     SiphonSystem.render(ctx, state.elapsed);
     DeliverySystem.render(ctx);
-    if (currentLevel === 2) {
+    if (currentLevel === 3) {
+      Level3.render(ctx, width, height);
+    } else if (currentLevel === 2) {
       Level2.render(ctx, width, height);
     } else {
       Level1.render(ctx, width, height);

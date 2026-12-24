@@ -93,15 +93,17 @@
     ctx.font = "500 12px 'Segoe UI', system-ui, sans-serif";
     ctx.fillText(subtitle, width / 2, 22);
 
-    // Active siphons + FPS on the right
+    // Active siphons, budget, deliveries & FPS on the right
     ctx.textAlign = "right";
     ctx.fillStyle = colors.textSecondary;
     ctx.font = "12px monospace";
     const active = SiphonSystem.getActiveLinkCount();
+    const maxLinks = SiphonSystem.getMaxLinks();
+    const budget = SiphonSystem.getBudget();
     const delivered = DeliverySystem.getDeliveredCount();
     const rejected = DeliverySystem.getRejectedCount();
     ctx.fillText(
-      `OK: ${delivered} | MISS: ${rejected} | SIPHONS: ${active} | FPS: ${state.fps}`,
+      `OK:${delivered} MISS:${rejected} LINKS:${active}/${maxLinks} FLOW:${budget} FPS:${state.fps}`,
       width - 34,
       22
     );

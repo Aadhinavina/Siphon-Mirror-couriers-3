@@ -6,17 +6,30 @@
 const SiphonSystem = (() => {
   const FLOW_RATE = 24; // units per second per active siphon link
   const CAPACITY = 100;
+  const MAX_LINKS = 3;
+  const MAX_BUDGET = 300;
 
   let nodes = [];
   let links = []; // { fromId, toId }
   let selectedId = null;
   let hoveredId = null;
+  let transferBudget = MAX_BUDGET;
+  let statusMessage = "";
+  let statusTimer = 0;
+
+  function showStatus(msg) {
+    statusMessage = msg;
+    statusTimer = 1.6;
+  }
 
   function init() {
     nodes = [];
     links = [];
     selectedId = null;
     hoveredId = null;
+    transferBudget = MAX_BUDGET;
+    statusMessage = "";
+    statusTimer = 0;
 
     // Register containers from GameEnvironment as flow nodes
     GameEnvironment.CONTAINERS.forEach((box, idx) => {
@@ -107,6 +120,18 @@ const SiphonSystem = (() => {
     if (existingIdx >= 0) {
       links.splice(existingIdx, 1);
     } else {
+      if (transferBudget <= 0.01) {
+        showStatus("FLOW BUDGET DEPLETED — [R] RESET");
+        selectedId = null;
+        return;
+      }
+
+      if (links.length >= MAX_LINKS) {
+        showStatus(`MAX ${MAX_LINKS} SIPHONS ACTIVE — [Q] CLEAR`);
+        selectedId = null;
+        return;
+      }
+
       // Remove any reverse link between the same pair
       const revIdx = links.findIndex(
         (l) => l.fromId === hit.id && l.toId === selectedId
@@ -120,6 +145,11 @@ const SiphonSystem = (() => {
   }
 
   function update(dt) {
+    if (statusTimer > 0) {
+      statusTimer = Math.max(0, statusTimer - dt);
+      if (statusTimer === 0) statusMessage = "";
+    }
+
     for (let i = links.length - 1; i >= 0; i--) {
       const link = links[i];
       const from = getNodeById(link.fromId);
@@ -131,14 +161,18 @@ const SiphonSystem = (() => {
 
       const available = from.level;
       const space = to.capacity - to.level;
-      if (available <= 0.01 || space <= 0.01) {
+      if (available <= 0.01 || space <= 0.01 || transferBudget <= 0.01) {
+        if (transferBudget <= 0.01) {
+          showStatus("FLOW BUDGET DEPLETED — [R] RESET");
+        }
         links.splice(i, 1);
         continue;
       }
 
-      const amount = Math.min(FLOW_RATE * dt, available, space);
+      const amount = Math.min(FLOW_RATE * dt, available, space, transferBudget);
       from.level -= amount;
       to.level += amount;
+      transferBudget = Math.max(0, transferBudget - amount);
     }
   }
 
@@ -240,6 +274,24 @@ const SiphonSystem = (() => {
   function render(ctx, elapsed) {
     renderLinks(ctx, elapsed);
     renderNodeIndicators(ctx, elapsed);
+
+    if (statusMessage) {
+      ctx.save();
+      ctx.font = "700 12px 'Segoe UI', system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const w = ctx.measureText(statusMessage).width + 28;
+      const x = GAME_CONFIG.width / 2 - w / 2;
+      const y = 62;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+      ctx.fillRect(x, y, w, 26);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, y, w, 26);
+      ctx.fillStyle = "#fde68a";
+      ctx.fillText(statusMessage, GAME_CONFIG.width / 2, y + 13);
+      ctx.restore();
+    }
   }
 
   function boostNode(id, amount) {
@@ -275,6 +327,9 @@ const SiphonSystem = (() => {
     boostNode,
     getOutgoingTargets,
     getActiveLinkCount: () => links.length,
+    getMaxLinks: () => MAX_LINKS,
+    getBudget: () => Math.round(transferBudget),
+    getMaxBudget: () => MAX_BUDGET,
     getSelectedId: () => selectedId,
   };
 })();

@@ -6,16 +6,24 @@
 const SiphonSystem = (() => {
   const FLOW_RATE = 24; // units per second per active siphon link
   const CAPACITY = 100;
-  const MAX_LINKS = 3;
-  const MAX_BUDGET = 300;
+  let maxLinks = 3;
+  let maxBudget = 300;
 
   let nodes = [];
   let links = []; // { fromId, toId }
   let selectedId = null;
   let hoveredId = null;
-  let transferBudget = MAX_BUDGET;
+  let transferBudget = maxBudget;
   let statusMessage = "";
   let statusTimer = 0;
+
+  function setLimits(newMaxLinks, newMaxBudget) {
+    maxLinks = newMaxLinks;
+    maxBudget = newMaxBudget;
+    transferBudget = Math.min(transferBudget, maxBudget);
+    if (transferBudget <= 0) transferBudget = maxBudget;
+    else transferBudget = maxBudget;
+  }
 
   function showStatus(msg) {
     statusMessage = msg;
@@ -27,7 +35,7 @@ const SiphonSystem = (() => {
     links = [];
     selectedId = null;
     hoveredId = null;
-    transferBudget = MAX_BUDGET;
+    transferBudget = maxBudget;
     statusMessage = "";
     statusTimer = 0;
 
@@ -126,8 +134,8 @@ const SiphonSystem = (() => {
         return;
       }
 
-      if (links.length >= MAX_LINKS) {
-        showStatus(`MAX ${MAX_LINKS} SIPHONS ACTIVE — [Q] CLEAR`);
+      if (links.length >= maxLinks) {
+        showStatus(`MAX ${maxLinks} SIPHONS ACTIVE — [Q] CLEAR`);
         selectedId = null;
         return;
       }
@@ -308,7 +316,7 @@ const SiphonSystem = (() => {
   }
 
   function addPresetLink(fromId, toId) {
-    if (links.length >= MAX_LINKS) return false;
+    if (links.length >= maxLinks) return false;
     if (!getNodeById(fromId) || !getNodeById(toId)) return false;
     links.push({ fromId, toId });
     return true;
@@ -327,6 +335,7 @@ const SiphonSystem = (() => {
     init,
     handlePointerMove,
     handleClick,
+    setLimits,
     addPresetLink,
     clearLinks,
     cancelSelection,
@@ -335,9 +344,9 @@ const SiphonSystem = (() => {
     boostNode,
     getOutgoingTargets,
     getActiveLinkCount: () => links.length,
-    getMaxLinks: () => MAX_LINKS,
+    getMaxLinks: () => maxLinks,
     getBudget: () => Math.round(transferBudget),
-    getMaxBudget: () => MAX_BUDGET,
+    getMaxBudget: () => maxBudget,
     getSelectedId: () => selectedId,
   };
 })();

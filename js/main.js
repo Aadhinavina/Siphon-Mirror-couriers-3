@@ -36,17 +36,30 @@
     };
   }
 
+  let currentLevel = 1;
+
   function resetAll() {
     SiphonSystem.init();
     ReflectionSystem.init();
     DeliverySystem.init();
     EffectsSystem.init();
-    Level1.apply();
-    TutorialSystem.init();
+    if (currentLevel === 2) {
+      Level2.apply();
+    } else {
+      Level2.deactivate();
+      Level1.apply();
+      TutorialSystem.init();
+    }
   }
 
   function bindEvents() {
     window.addEventListener("resize", setupCanvas);
+    window.addEventListener("keydown", (event) => {
+      if (event.code === "KeyL") {
+        currentLevel = currentLevel === 1 ? 2 : 1;
+        resetAll();
+      }
+    });
     PlayerControls.bind(canvas, state.keys, resetAll);
 
     canvas.addEventListener("mousemove", (event) => {
@@ -77,8 +90,12 @@
     ReflectionSystem.update(dt);
     DeliverySystem.update(dt, state.elapsed);
     EffectsSystem.update(dt);
-    Level1.update();
-    TutorialSystem.update(dt);
+    if (currentLevel === 2) {
+      Level2.update();
+    } else {
+      Level1.update();
+      TutorialSystem.update(dt);
+    }
   }
 
   function renderHud() {
@@ -133,8 +150,12 @@
     PlayerControls.render(ctx);
     SiphonSystem.render(ctx, state.elapsed);
     DeliverySystem.render(ctx);
-    Level1.render(ctx, width, height);
-    TutorialSystem.render(ctx, width, height);
+    if (currentLevel === 2) {
+      Level2.render(ctx, width, height);
+    } else {
+      Level1.render(ctx, width, height);
+      TutorialSystem.render(ctx, width, height);
+    }
     renderHud();
   }
 

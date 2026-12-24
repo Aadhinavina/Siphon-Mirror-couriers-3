@@ -41,6 +41,7 @@
     ReflectionSystem.init();
     DeliverySystem.init();
     EffectsSystem.init();
+    Level1.apply();
   }
 
   function bindEvents() {
@@ -75,6 +76,7 @@
     ReflectionSystem.update(dt);
     DeliverySystem.update(dt, state.elapsed);
     EffectsSystem.update(dt);
+    Level1.update();
   }
 
   function renderHud() {
@@ -129,6 +131,7 @@
     PlayerControls.render(ctx);
     SiphonSystem.render(ctx, state.elapsed);
     DeliverySystem.render(ctx);
+    Level1.render(ctx, width, height);
     renderHud();
   }
 
@@ -152,6 +155,7 @@
     ReflectionSystem.init();
     DeliverySystem.init();
     EffectsSystem.init();
+    Level1.apply();
     bindEvents();
     requestAnimationFrame(loop);
   }

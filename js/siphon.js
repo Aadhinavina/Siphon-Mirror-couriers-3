@@ -307,6 +307,13 @@ const SiphonSystem = (() => {
       .filter(Boolean);
   }
 
+  function addPresetLink(fromId, toId) {
+    if (links.length >= MAX_LINKS) return false;
+    if (!getNodeById(fromId) || !getNodeById(toId)) return false;
+    links.push({ fromId, toId });
+    return true;
+  }
+
   function clearLinks() {
     links = [];
     selectedId = null;
@@ -320,6 +327,7 @@ const SiphonSystem = (() => {
     init,
     handlePointerMove,
     handleClick,
+    addPresetLink,
     clearLinks,
     cancelSelection,
     update,

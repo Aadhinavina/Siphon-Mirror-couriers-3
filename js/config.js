@@ -3,7 +3,7 @@
  */
 const GAME_CONFIG = {
   title: "SIPHON MIRROR COURIERS 3",
-  subtitle: "Phase 10 — Resource Management",
+  subtitle: "Phase 11 — Level 1: Starter Room",
   width: 960,
   height: 540,
   maxDelta: 0.05,

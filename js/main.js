@@ -43,6 +43,7 @@
       state.keys.add(event.code);
       if (event.code === "KeyR") {
         SiphonSystem.init();
+        ReflectionSystem.init();
       }
     });
 
@@ -57,6 +58,7 @@
 
     canvas.addEventListener("click", (event) => {
       const pt = getCanvasPoint(event);
+      if (ReflectionSystem.handleClick(pt.x, pt.y)) return;
       SiphonSystem.handleClick(pt.x, pt.y);
     });
   }
@@ -73,6 +75,7 @@
     }
 
     SiphonSystem.update(dt);
+    ReflectionSystem.update(dt);
   }
 
   function renderHud() {
@@ -103,7 +106,7 @@
     ctx.fillStyle = "rgba(148, 163, 184, 0.78)";
     ctx.font = "12px 'Segoe UI', system-ui, sans-serif";
     ctx.fillText(
-      "Click a source container/receiver, then a target node to siphon flow  •  [R] Reset",
+      "Click mirrors to flip (/ \\)  •  Click source → target to siphon flow  •  [R] Reset",
       width / 2,
       height - 16
     );
@@ -114,6 +117,7 @@
 
     GameEnvironment.render(ctx, width, height, state.elapsed);
     GameEntities.render(ctx, state.elapsed);
+    ReflectionSystem.render(ctx, state.elapsed);
     SiphonSystem.render(ctx, state.elapsed);
     renderHud();
   }
@@ -135,6 +139,7 @@
   function init() {
     setupCanvas();
     SiphonSystem.init();
+    ReflectionSystem.init();
     bindEvents();
     requestAnimationFrame(loop);
   }

@@ -177,16 +177,25 @@ const SiphonSystem = (() => {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Traveling flow particle along quadratic curve
-      const t = (elapsed * 0.9) % 1;
-      const inv = 1 - t;
-      const px = inv * inv * from.x + 2 * inv * t * midX + t * t * to.x;
-      const py = inv * inv * from.y + 2 * inv * t * midY + t * t * to.y;
+      // Multiple staggered traveling flow particles along quadratic curve
+      for (let p = 0; p < 3; p++) {
+        const t = (elapsed * 0.75 + p / 3) % 1;
+        const inv = 1 - t;
+        const px = inv * inv * from.x + 2 * inv * t * midX + t * t * to.x;
+        const py = inv * inv * from.y + 2 * inv * t * midY + t * t * to.y;
 
-      ctx.beginPath();
-      ctx.arc(px, py, 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#f0f9ff";
-      ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px, py, 7, 0, Math.PI * 2);
+        ctx.fillStyle = colorB;
+        ctx.globalAlpha = 0.28;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = "#f0f9ff";
+        ctx.globalAlpha = 0.95;
+        ctx.fill();
+      }
       ctx.restore();
     }
   }

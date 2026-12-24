@@ -40,6 +40,7 @@
     SiphonSystem.init();
     ReflectionSystem.init();
     DeliverySystem.init();
+    EffectsSystem.init();
   }
 
   function bindEvents() {
@@ -73,6 +74,7 @@
     SiphonSystem.update(dt);
     ReflectionSystem.update(dt);
     DeliverySystem.update(dt, state.elapsed);
+    EffectsSystem.update(dt);
   }
 
   function renderHud() {
@@ -119,6 +121,7 @@
     const { width, height } = GAME_CONFIG;
 
     GameEnvironment.render(ctx, width, height, state.elapsed);
+    EffectsSystem.render(ctx);
     GameEntities.render(ctx, state.elapsed);
     ReflectionSystem.render(ctx, state.elapsed);
     PlayerControls.render(ctx);
@@ -146,6 +149,7 @@
     SiphonSystem.init();
     ReflectionSystem.init();
     DeliverySystem.init();
+    EffectsSystem.init();
     bindEvents();
     requestAnimationFrame(loop);
   }

@@ -127,6 +127,9 @@ const ReflectionSystem = (() => {
     m.orientation = m.orientation === "/" ? "\\" : "/";
     syncSprites();
     recomputePath();
+    if (typeof EffectsSystem !== "undefined") {
+      EffectsSystem.spawnMirrorFlipRing(m.x, m.y);
+    }
     return true;
   }
 

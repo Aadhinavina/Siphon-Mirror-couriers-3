@@ -121,14 +121,25 @@ const ReflectionSystem = (() => {
     }
   }
 
+  function flipMirrorByIndex(idx) {
+    const m = mirrors[idx];
+    if (!m) return false;
+    m.orientation = m.orientation === "/" ? "\\" : "/";
+    syncSprites();
+    recomputePath();
+    return true;
+  }
+
   function handleClick(x, y) {
-    for (const m of mirrors) {
+    for (let i = 0; i < mirrors.length; i++) {
+      const m = mirrors[i];
       const dx = x - m.x;
       const dy = y - m.y;
       if (dx * dx + dy * dy <= HIT_RADIUS * HIT_RADIUS) {
-        m.orientation = m.orientation === "/" ? "\\" : "/";
-        syncSprites();
-        recomputePath();
+        flipMirrorByIndex(i);
+        if (typeof PlayerControls !== "undefined") {
+          PlayerControls.setFocusedMirror(i);
+        }
         return true; // consumed click
       }
     }
@@ -239,6 +250,7 @@ const ReflectionSystem = (() => {
   return {
     init,
     handleClick,
+    flipMirrorByIndex,
     update,
     render,
     getMirrors: () => mirrors,

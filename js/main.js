@@ -36,21 +36,15 @@
     };
   }
 
+  function resetAll() {
+    SiphonSystem.init();
+    ReflectionSystem.init();
+    DeliverySystem.init();
+  }
+
   function bindEvents() {
     window.addEventListener("resize", setupCanvas);
-
-    window.addEventListener("keydown", (event) => {
-      state.keys.add(event.code);
-      if (event.code === "KeyR") {
-        SiphonSystem.init();
-        ReflectionSystem.init();
-        DeliverySystem.init();
-      }
-    });
-
-    window.addEventListener("keyup", (event) => {
-      state.keys.delete(event.code);
-    });
+    PlayerControls.bind(canvas, state.keys, resetAll);
 
     canvas.addEventListener("mousemove", (event) => {
       const pt = getCanvasPoint(event);
@@ -75,6 +69,7 @@
       state.fpsTimer = 0;
     }
 
+    PlayerControls.update(dt, state.keys);
     SiphonSystem.update(dt);
     ReflectionSystem.update(dt);
     DeliverySystem.update(dt, state.elapsed);
@@ -114,7 +109,7 @@
     ctx.fillStyle = "rgba(148, 163, 184, 0.78)";
     ctx.font = "12px 'Segoe UI', system-ui, sans-serif";
     ctx.fillText(
-      "Click mirrors to flip (/ \\)  •  Click source → target to siphon flow  •  [R] Reset",
+      "WASD/Arrows: Move  •  Click/1-4/Space: Flip Mirror  •  Tab: Focus  •  Q: Clear Flow  •  R: Reset",
       width / 2,
       height - 16
     );
@@ -126,6 +121,7 @@
     GameEnvironment.render(ctx, width, height, state.elapsed);
     GameEntities.render(ctx, state.elapsed);
     ReflectionSystem.render(ctx, state.elapsed);
+    PlayerControls.render(ctx);
     SiphonSystem.render(ctx, state.elapsed);
     DeliverySystem.render(ctx);
     renderHud();

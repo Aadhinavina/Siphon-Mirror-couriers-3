@@ -246,10 +246,21 @@ const SiphonSystem = (() => {
       .filter(Boolean);
   }
 
+  function clearLinks() {
+    links = [];
+    selectedId = null;
+  }
+
+  function cancelSelection() {
+    selectedId = null;
+  }
+
   return {
     init,
     handlePointerMove,
     handleClick,
+    clearLinks,
+    cancelSelection,
     update,
     render,
     boostNode,

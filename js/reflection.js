@@ -130,6 +130,9 @@ const ReflectionSystem = (() => {
     if (typeof EffectsSystem !== "undefined") {
       EffectsSystem.spawnMirrorFlipRing(m.x, m.y);
     }
+    if (typeof TutorialSystem !== "undefined") {
+      TutorialSystem.onMirrorFlipped();
+    }
     return true;
   }
 

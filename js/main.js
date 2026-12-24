@@ -44,6 +44,7 @@
     DeliverySystem.init();
     EffectsSystem.init();
     MovingBlockers.init();
+    GameStateManager.reset();
     if (currentLevel === 3) {
       Level2.deactivate();
       Level3.apply();
@@ -91,19 +92,22 @@
       state.fpsTimer = 0;
     }
 
-    PlayerControls.update(dt, state.keys);
-    SiphonSystem.update(dt);
-    ReflectionSystem.update(dt);
-    MovingBlockers.update(dt);
-    DeliverySystem.update(dt, state.elapsed);
-    EffectsSystem.update(dt);
-    if (currentLevel === 3) {
-      Level3.update();
-    } else if (currentLevel === 2) {
-      Level2.update();
-    } else {
-      Level1.update();
-      TutorialSystem.update(dt);
+    if (GameStateManager.getStatus() === "playing") {
+      PlayerControls.update(dt, state.keys);
+      SiphonSystem.update(dt);
+      ReflectionSystem.update(dt);
+      MovingBlockers.update(dt);
+      DeliverySystem.update(dt, state.elapsed);
+      EffectsSystem.update(dt);
+      if (currentLevel === 3) {
+        Level3.update();
+      } else if (currentLevel === 2) {
+        Level2.update();
+      } else {
+        Level1.update();
+        TutorialSystem.update(dt);
+      }
+      GameStateManager.update(currentLevel);
     }
   }
 
@@ -169,6 +173,7 @@
       TutorialSystem.render(ctx, width, height);
     }
     renderHud();
+    GameStateManager.render(ctx, width, height, currentLevel);
   }
 
   function renderHud() {
@@ -196,6 +201,7 @@
     DeliverySystem.init();
     EffectsSystem.init();
     MovingBlockers.init();
+    GameStateManager.reset();
     Level1.apply();
     TutorialSystem.init();
     bindEvents();

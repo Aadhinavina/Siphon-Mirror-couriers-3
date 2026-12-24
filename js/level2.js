@@ -54,20 +54,7 @@ const Level2 = (() => {
     ctx.textBaseline = "middle";
 
     if (completed) {
-      const msg = "LEVEL 2 COMPLETE  •  PRESS [L] FOR LEVEL 1 OR [R] TO REPLAY";
-      ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif";
-      const w = ctx.measureText(msg).width + 36;
-      const x = width / 2 - w / 2;
-      const y = height / 2 - 22;
-
-      ctx.fillStyle = "rgba(46, 16, 101, 0.92)";
-      ctx.fillRect(x, y, w, 44);
-      ctx.strokeStyle = "#a78bfa";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x, y, w, 44);
-
-      ctx.fillStyle = "#f5f3ff";
-      ctx.fillText(msg, width / 2, y + 22);
+      // Victory card is rendered by GameStateManager
     } else {
       const done = DeliverySystem.getDeliveredCount();
       ctx.font = "600 11px 'Segoe UI', system-ui, sans-serif";

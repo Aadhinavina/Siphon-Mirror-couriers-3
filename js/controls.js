@@ -28,6 +28,13 @@ const PlayerControls = (() => {
         return;
       }
 
+      if (
+        (typeof GameMenu !== "undefined" && GameMenu.isVisible()) ||
+        (typeof GameStateManager !== "undefined" && GameStateManager.getStatus() !== "playing")
+      ) {
+        return;
+      }
+
       if (event.code === "KeyQ") {
         if (typeof SiphonSystem.clearLinks === "function") {
           SiphonSystem.clearLinks();
@@ -94,8 +101,23 @@ const PlayerControls = (() => {
     const minY = r.y + r.wallThickness + 20;
     const maxY = r.y + r.h - r.wallThickness - 20;
 
-    real.x = clamp(real.x + moveX * COURIER_SPEED * dt, minX, maxX);
-    real.y = clamp(real.y + moveY * COURIER_SPEED * dt, minY, maxY);
+    const radius = 16;
+    const nextX = clamp(real.x + moveX * COURIER_SPEED * dt, minX, maxX);
+    const nextY = clamp(real.y + moveY * COURIER_SPEED * dt, minY, maxY);
+
+    function hitsWall(cx, cy) {
+      for (const w of GameEnvironment.WALLS) {
+        const nearestX = Math.max(w.x, Math.min(cx, w.x + w.w));
+        const nearestY = Math.max(w.y, Math.min(cy, w.y + w.h));
+        if ((cx - nearestX) ** 2 + (cy - nearestY) ** 2 < radius * radius) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    if (!hitsWall(nextX, real.y)) real.x = nextX;
+    if (!hitsWall(real.x, nextY)) real.y = nextY;
 
     if (mirror) {
       mirror.x = r.mirrorX + (r.mirrorX - real.x);

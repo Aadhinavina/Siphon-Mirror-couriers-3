@@ -49,20 +49,7 @@ const Level3 = (() => {
     ctx.textBaseline = "middle";
 
     if (completed) {
-      const msg = "CHALLENGE COMPLETE  •  PRESS [L] FOR LEVEL 1 OR [R] TO REPLAY";
-      ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif";
-      const w = ctx.measureText(msg).width + 36;
-      const x = width / 2 - w / 2;
-      const y = height / 2 - 22;
-
-      ctx.fillStyle = "rgba(120, 53, 15, 0.94)";
-      ctx.fillRect(x, y, w, 44);
-      ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x, y, w, 44);
-
-      ctx.fillStyle = "#fef3c7";
-      ctx.fillText(msg, width / 2, y + 22);
+      // Victory card is rendered by GameStateManager
     } else {
       const done = DeliverySystem.getDeliveredCount();
       ctx.font = "600 11px 'Segoe UI', system-ui, sans-serif";

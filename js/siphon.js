@@ -20,9 +20,7 @@ const SiphonSystem = (() => {
   function setLimits(newMaxLinks, newMaxBudget) {
     maxLinks = newMaxLinks;
     maxBudget = newMaxBudget;
-    transferBudget = Math.min(transferBudget, maxBudget);
-    if (transferBudget <= 0) transferBudget = maxBudget;
-    else transferBudget = maxBudget;
+    transferBudget = maxBudget;
   }
 
   function showStatus(msg) {

@@ -39,6 +39,7 @@
   let currentLevel = 1;
 
   function resetAll() {
+    GameEntities.reset();
     SiphonSystem.init();
     ReflectionSystem.init();
     DeliverySystem.init();
@@ -130,45 +131,7 @@
   }
 
   function renderHud() {
-    const { width, height, colors, title, subtitle } = GAME_CONFIG;
-
-    // Top bar title
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = colors.textPrimary;
-    ctx.font = "700 14px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillText(title, 34, 22);
-
-    // Phase subtitle centered
-    ctx.textAlign = "center";
-    ctx.fillStyle = colors.textSecondary;
-    ctx.font = "500 12px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillText(subtitle, width / 2, 22);
-
-    // Active siphons, budget, deliveries & FPS on the right
-    ctx.textAlign = "right";
-    ctx.fillStyle = colors.textSecondary;
-    ctx.font = "12px monospace";
-    const active = SiphonSystem.getActiveLinkCount();
-    const maxLinks = SiphonSystem.getMaxLinks();
-    const budget = SiphonSystem.getBudget();
-    const delivered = DeliverySystem.getDeliveredCount();
-    const rejected = DeliverySystem.getRejectedCount();
-    ctx.fillText(
-      `OK:${delivered} MISS:${rejected} LINKS:${active}/${maxLinks} FLOW:${budget} FPS:${state.fps}`,
-      width - 34,
-      22
-    );
-
-    // Bottom interaction hint
-    ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(148, 163, 184, 0.78)";
-    ctx.font = "12px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillText(
-      "WASD/Arrows: Move  •  Click/1-4/Space: Flip Mirror  •  Tab: Focus  •  Q: Clear Flow  •  R: Reset",
-      width / 2,
-      height - 16
-    );
+    GameHUD.render(ctx, GAME_CONFIG.width, GAME_CONFIG.height, currentLevel, state.fps);
   }
 
   function render() {
@@ -193,10 +156,6 @@
     renderHud();
     GameStateManager.render(ctx, width, height, currentLevel);
     GameMenu.render(ctx, width, height);
-  }
-
-  function renderHud() {
-    GameHUD.render(ctx, GAME_CONFIG.width, GAME_CONFIG.height, currentLevel, state.fps);
   }
 
   function loop(timestamp) {

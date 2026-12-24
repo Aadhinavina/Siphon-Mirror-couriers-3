@@ -3,9 +3,21 @@
  * reflective surfaces, floating siphon symbols, and receiver pedestals.
  */
 const GameEntities = (() => {
+  const INITIAL_COURIERS = [
+    { x: 358, y: 274 },
+    { x: 602, y: 274 },
+  ];
+
   const COURIERS = [
     { id: "real-courier", plane: "real", x: 358, y: 274, sprite: "courierReal" },
     { id: "mirror-courier", plane: "mirror", x: 602, y: 274, sprite: "courierMirror" },
+  ];
+
+  const INITIAL_REFLECTOR_SPRITES = [
+    "mirrorSlash",
+    "mirrorBackslash",
+    "mirrorBackslash",
+    "mirrorSlash",
   ];
 
   const REFLECTORS = [
@@ -14,6 +26,16 @@ const GameEntities = (() => {
     { x: 602, y: 128, sprite: "mirrorBackslash" },
     { x: 602, y: 420, sprite: "mirrorSlash" },
   ];
+
+  function reset() {
+    COURIERS.forEach((c, idx) => {
+      c.x = INITIAL_COURIERS[idx].x;
+      c.y = INITIAL_COURIERS[idx].y;
+    });
+    REFLECTORS.forEach((r, idx) => {
+      r.sprite = INITIAL_REFLECTOR_SPRITES[idx];
+    });
+  }
 
   const RECEIVERS = [
     // acceptDir is the required incoming velocity vector (dx, dy) of the symbol pulse
@@ -97,6 +119,7 @@ const GameEntities = (() => {
     REFLECTORS,
     RECEIVERS,
     SYMBOLS,
+    reset,
     render,
   };
 })();

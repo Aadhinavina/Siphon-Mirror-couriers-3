@@ -77,6 +77,7 @@
     const { width, height } = GAME_CONFIG;
 
     GameEnvironment.render(ctx, width, height, state.elapsed);
+    GameEntities.render(ctx, state.elapsed);
     renderHud();
   }
 

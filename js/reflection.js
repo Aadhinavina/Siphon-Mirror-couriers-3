@@ -242,5 +242,7 @@ const ReflectionSystem = (() => {
     update,
     render,
     getMirrors: () => mirrors,
+    getPathPoints: () => pathPoints,
+    getPulsePosition: () => samplePointAlongPath(pulseDist),
   };
 })();

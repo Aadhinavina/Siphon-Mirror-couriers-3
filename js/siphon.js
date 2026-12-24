@@ -233,12 +233,27 @@ const SiphonSystem = (() => {
     renderNodeIndicators(ctx, elapsed);
   }
 
+  function boostNode(id, amount) {
+    const node = getNodeById(id);
+    if (!node) return;
+    node.level = Math.min(node.capacity, node.level + amount);
+  }
+
+  function getOutgoingTargets(fromId) {
+    return links
+      .filter((l) => l.fromId === fromId)
+      .map((l) => getNodeById(l.toId))
+      .filter(Boolean);
+  }
+
   return {
     init,
     handlePointerMove,
     handleClick,
     update,
     render,
+    boostNode,
+    getOutgoingTargets,
     getActiveLinkCount: () => links.length,
     getSelectedId: () => selectedId,
   };

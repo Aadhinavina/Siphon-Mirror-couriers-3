@@ -44,6 +44,7 @@
       if (event.code === "KeyR") {
         SiphonSystem.init();
         ReflectionSystem.init();
+        DeliverySystem.init();
       }
     });
 
@@ -76,6 +77,7 @@
 
     SiphonSystem.update(dt);
     ReflectionSystem.update(dt);
+    DeliverySystem.update(dt, state.elapsed);
   }
 
   function renderHud() {
@@ -99,7 +101,8 @@
     ctx.fillStyle = colors.textSecondary;
     ctx.font = "12px monospace";
     const active = SiphonSystem.getActiveLinkCount();
-    ctx.fillText(`SIPHONS: ${active} | FPS: ${state.fps}`, width - 34, 22);
+    const delivered = DeliverySystem.getDeliveredCount();
+    ctx.fillText(`DELIVERED: ${delivered} | SIPHONS: ${active} | FPS: ${state.fps}`, width - 34, 22);
 
     // Bottom interaction hint
     ctx.textAlign = "center";
@@ -119,6 +122,7 @@
     GameEntities.render(ctx, state.elapsed);
     ReflectionSystem.render(ctx, state.elapsed);
     SiphonSystem.render(ctx, state.elapsed);
+    DeliverySystem.render(ctx);
     renderHud();
   }
 
@@ -140,6 +144,7 @@
     setupCanvas();
     SiphonSystem.init();
     ReflectionSystem.init();
+    DeliverySystem.init();
     bindEvents();
     requestAnimationFrame(loop);
   }

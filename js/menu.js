@@ -13,11 +13,11 @@ const GameMenu = (() => {
     const cy = height / 2;
     buttons = [];
 
-    // Level select row
-    const lvlW = 92;
-    const lvlGap = 12;
-    const rowStart = cx - (lvlW * 3 + lvlGap * 2) / 2;
-    [1, 2, 3].forEach((lvl, i) => {
+    // Level select row (2 complete levels)
+    const lvlW = 128;
+    const lvlGap = 16;
+    const rowStart = cx - (lvlW * 2 + lvlGap) / 2;
+    [1, 2].forEach((lvl, i) => {
       const isSelected = selectedLevel === lvl;
       buttons.push({
         id: `lvl-${lvl}`,

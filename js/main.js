@@ -74,7 +74,7 @@
         return;
       }
       if (event.code === "KeyL") {
-        currentLevel = (currentLevel % 3) + 1;
+        currentLevel = currentLevel === 1 ? 2 : 1;
         resetAll();
       }
     });

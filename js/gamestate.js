@@ -52,12 +52,18 @@ const GameStateManager = (() => {
     const isWin = status === "won";
     const accent = isWin ? "#34d399" : "#f87171";
     const bg = isWin ? "rgba(6, 40, 32, 0.94)" : "rgba(45, 16, 20, 0.94)";
-    const title = isWin ? `LEVEL ${level} VICTORY` : "MISSION FAILED";
+    const title = isWin
+      ? (level === 2 ? "GAME COMPLETE!" : `LEVEL ${level} VICTORY`)
+      : "MISSION FAILED";
     const sub = isWin
-      ? `All ${getTarget(level)} symbols delivered correctly.`
+      ? (level === 2
+          ? "Both levels cleared — master siphon courier!"
+          : `All ${getTarget(level)} symbols delivered correctly.`)
       : failReason;
     const hint = isWin
-      ? "Press [L] for Next Level  •  [R] to Replay"
+      ? (level === 2
+          ? "Press [R] to Replay  •  [L] for Level 1"
+          : "Press [L] for Level 2  •  [R] to Replay")
       : "Press [R] to Retry";
 
     ctx.save();

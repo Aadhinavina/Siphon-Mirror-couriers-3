@@ -35,9 +35,13 @@ const EffectsSystem = (() => {
     }
   }
 
+  const MAX_SPARKS = 80;
+  const MAX_TRAILS = 48;
+
   function spawnReflectionBurst(x, y, color = "#bae6fd") {
     rings.push({ x, y, radius: 10, alpha: 0.85, color });
     for (let i = 0; i < 10; i++) {
+      if (sparks.length >= MAX_SPARKS) break;
       const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.35;
       const speed = 45 + Math.random() * 75;
       sparks.push({
@@ -95,9 +99,11 @@ const EffectsSystem = (() => {
     trailTimer += dt;
     if (real && trailTimer >= 0.045) {
       if (lastRealPos && Math.hypot(real.x - lastRealPos.x, real.y - lastRealPos.y) > 1.5) {
-        trails.push({ x: real.x, y: real.y, alpha: 0.45, color: "#38bdf8" });
-        if (mirror) {
-          trails.push({ x: mirror.x, y: mirror.y, alpha: 0.45, color: "#a78bfa" });
+        if (trails.length < MAX_TRAILS) {
+          trails.push({ x: real.x, y: real.y, alpha: 0.45, color: "#38bdf8" });
+          if (mirror) {
+            trails.push({ x: mirror.x, y: mirror.y, alpha: 0.45, color: "#a78bfa" });
+          }
         }
       }
       lastRealPos = { x: real.x, y: real.y };

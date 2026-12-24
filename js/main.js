@@ -62,6 +62,16 @@
   function bindEvents() {
     window.addEventListener("resize", setupCanvas);
     window.addEventListener("keydown", (event) => {
+      if (event.code === "Escape" || event.code === "KeyM") {
+        GameMenu.togglePause(currentLevel);
+        return;
+      }
+      if (event.code === "Enter" && GameMenu.isVisible()) {
+        currentLevel = GameMenu.getSelectedLevel();
+        GameMenu.hide();
+        resetAll();
+        return;
+      }
       if (event.code === "KeyL") {
         currentLevel = (currentLevel % 3) + 1;
         resetAll();
@@ -76,6 +86,14 @@
 
     canvas.addEventListener("click", (event) => {
       const pt = getCanvasPoint(event);
+      if (GameMenu.isVisible()) {
+        const res = GameMenu.handleClick(pt.x, pt.y, GAME_CONFIG.width, GAME_CONFIG.height);
+        if (res && res.type === "start") {
+          currentLevel = res.level;
+          resetAll();
+        }
+        return;
+      }
       if (ReflectionSystem.handleClick(pt.x, pt.y)) return;
       SiphonSystem.handleClick(pt.x, pt.y);
     });
@@ -92,7 +110,7 @@
       state.fpsTimer = 0;
     }
 
-    if (GameStateManager.getStatus() === "playing") {
+    if (!GameMenu.isVisible() && GameStateManager.getStatus() === "playing") {
       PlayerControls.update(dt, state.keys);
       SiphonSystem.update(dt);
       ReflectionSystem.update(dt);
@@ -174,6 +192,7 @@
     }
     renderHud();
     GameStateManager.render(ctx, width, height, currentLevel);
+    GameMenu.render(ctx, width, height);
   }
 
   function renderHud() {

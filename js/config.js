@@ -3,7 +3,7 @@
  */
 const GAME_CONFIG = {
   title: "SIPHON MIRROR COURIERS 3",
-  subtitle: "Phase 17 — Win & Lose Conditions",
+  subtitle: "Phase 18 — Restart & Game Menu",
   width: 960,
   height: 540,
   maxDelta: 0.05,
